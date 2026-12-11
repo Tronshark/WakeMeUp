@@ -227,24 +227,23 @@ class MapViewModel(
         selectLocation(geoPoint)
     }
 
-    fun onRadiusChanged(radiusMeters: Float) {
+    fun onRadiusChanged(radiusMeters: Float, context: Context) {
         val clampedRadius = radiusMeters.coerceIn(500f, 5000f)
         _uiState.update { currentState ->
             currentState.copy(radiusMeters = clampedRadius)
         }
 
-        // If alarm is active, update active alarm store & geofence with new radius
+        // If alarm is active, update the persisted alarm and geofence with the new radius.
         val dest = _uiState.value.selectedDestination
         if (_uiState.value.isAlarmActive && dest != null) {
-            ActiveAlarmStore.setActiveAlarm(dest, clampedRadius)
-            if (geofenceManager != null) {
-                geofenceManager.addGeofence(
-                    key = GEOFENCE_KEY,
-                    latitude = dest.latitude,
-                    longitude = dest.longitude,
-                    radiusInMeters = clampedRadius
-                )
-            }
+            ActiveAlarmStore.setActiveAlarm(dest, clampedRadius, context, resetTriggered = false)
+            val manager = geofenceManager ?: GeofenceManager(context)
+            manager.addGeofence(
+                key = GEOFENCE_KEY,
+                latitude = dest.latitude,
+                longitude = dest.longitude,
+                radiusInMeters = clampedRadius
+            )
         }
     }
 
@@ -263,21 +262,22 @@ class MapViewModel(
             }
             val currentLocation = LocationForegroundService.currentLocation.value
 
-            ActiveAlarmStore.setActiveAlarm(destination, currentState.radiusMeters, context)
-            AlarmNotificationHelper.postNotification(
-                context = context,
-                destination = destination,
-                location = currentLocation,
-                distanceMeters = initialDistance
-            )
-
             val manager = geofenceManager ?: GeofenceManager(context)
+            // Register the geofence first. If it fails, don't leave a phantom active alarm
+            // (notification/widget/history) behind.
             manager.addGeofence(
                 key = GEOFENCE_KEY,
                 latitude = destination.latitude,
                 longitude = destination.longitude,
                 radiusInMeters = currentState.radiusMeters,
                 onSuccess = {
+                    ActiveAlarmStore.setActiveAlarm(destination, currentState.radiusMeters, context)
+                    AlarmNotificationHelper.postNotification(
+                        context = context,
+                        destination = destination,
+                        location = currentLocation,
+                        distanceMeters = initialDistance
+                    )
                     LocationForegroundService.startService(context)
                     _uiState.update { it.copy(isAlarmActive = true, errorMessage = null) }
                 },

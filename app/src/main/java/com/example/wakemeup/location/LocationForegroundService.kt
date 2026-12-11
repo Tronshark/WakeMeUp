@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.wakemeup.MainActivity
 import com.example.wakemeup.R
 import com.example.wakemeup.alarm.ActiveAlarmStore
@@ -228,7 +229,7 @@ class LocationForegroundService : Service() {
             val intent = Intent(context, LocationForegroundService::class.java).apply {
                 action = ACTION_STOP
             }
-            context.startService(intent)
+            ContextCompat.startForegroundService(context, intent)
         }
     }
 }

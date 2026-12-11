@@ -49,6 +49,7 @@ object AlarmHistoryManager {
     }
 
     fun recordAlarmSet(context: Context, destinationName: String): String {
+        if (_history.value.isEmpty()) loadHistory(context)
         val newItem = AlarmHistoryItem(
             id = UUID.randomUUID().toString(),
             destinationName = destinationName,
@@ -62,6 +63,7 @@ object AlarmHistoryManager {
     }
 
     fun recordAlarmRing(context: Context, id: String) {
+        if (_history.value.isEmpty()) loadHistory(context)
         val updated = _history.value.map {
             if (it.id == id && it.timeRingedMs == null) {
                 it.copy(timeRingedMs = System.currentTimeMillis())

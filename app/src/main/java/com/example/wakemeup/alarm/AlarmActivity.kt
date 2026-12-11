@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,14 @@ class AlarmActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         turnScreenOnAndUnlock()
+
+        // Back must stop the alarm, otherwise sound keeps playing with no UI to stop it.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                ActiveAlarmStore.stopAlarm(this@AlarmActivity)
+                finish()
+            }
+        })
 
         val destinationTitle = intent.getStringExtra(EXTRA_DESTINATION_TITLE)
             ?: ActiveAlarmStore.activeDestination.value?.title

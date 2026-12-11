@@ -24,6 +24,7 @@ object ActiveAlarmStore {
     private const val KEY_DEST_LON = "dest_lon"
     private const val KEY_RADIUS_METERS = "radius_meters"
     private const val KEY_HISTORY_ID = "history_id"
+    private const val KEY_IS_TRIGGERED = "is_triggered"
 
     private val _activeDestination = MutableStateFlow<Destination?>(null)
     val activeDestination: StateFlow<Destination?> = _activeDestination.asStateFlow()
@@ -48,6 +49,7 @@ object ActiveAlarmStore {
             .putString(KEY_DEST_LON, (dest?.longitude ?: 0.0).toString())
             .putFloat(KEY_RADIUS_METERS, _radiusMeters.value)
             .putString(KEY_HISTORY_ID, currentHistoryId)
+            .putBoolean(KEY_IS_TRIGGERED, _isAlarmTriggered.value)
             .apply()
         Log.i(TAG, "Saved alarm state: isActive=$isActive, dest=${dest?.title}")
     }
@@ -55,6 +57,7 @@ object ActiveAlarmStore {
     fun restoreState(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val isActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
+        _isAlarmTriggered.value = false
         if (isActive) {
             val title = prefs.getString(KEY_DEST_TITLE, "") ?: ""
             val address = prefs.getString(KEY_DEST_ADDRESS, "") ?: ""
@@ -72,15 +75,21 @@ object ActiveAlarmStore {
                 )
                 _activeDestination.value = dest
                 _radiusMeters.value = radius
+                _isAlarmTriggered.value = prefs.getBoolean(KEY_IS_TRIGGERED, false)
                 Log.i(TAG, "Restored active alarm for destination: $title, radius: $radius m")
             }
         }
     }
 
-    fun setActiveAlarm(destination: Destination, radius: Float, context: Context? = null) {
+    fun setActiveAlarm(
+        destination: Destination,
+        radius: Float,
+        context: Context? = null,
+        resetTriggered: Boolean = true
+    ) {
         _activeDestination.value = destination
         _radiusMeters.value = radius
-        _isAlarmTriggered.value = false
+        if (resetTriggered) _isAlarmTriggered.value = false
         Log.i(TAG, "Active alarm set for destination: ${destination.title}, radius: $radius m")
         context?.let {
             currentHistoryId = AlarmHistoryManager.recordAlarmSet(it, destination.title)
@@ -97,6 +106,7 @@ object ActiveAlarmStore {
     fun triggerAlarm(context: Context) {
         if (_isAlarmTriggered.value) return
         _isAlarmTriggered.value = true
+        saveState(context)
         Log.i(TAG, "Triggering alarm alert!")
 
         AlarmSoundVibratorManager.startAlarm(context)

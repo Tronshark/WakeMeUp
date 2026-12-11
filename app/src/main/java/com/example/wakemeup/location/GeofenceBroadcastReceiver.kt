@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.example.wakemeup.alarm.ActiveAlarmStore
+import com.example.wakemeup.ui.map.MapViewModel
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 
@@ -47,7 +48,11 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                     )
                 )
 
-                if (geofenceTransition == Geofence.GEOFENCE_TRANSITION_ENTER) {
+                if (geofenceTransition == Geofence.GEOFENCE_TRANSITION_ENTER &&
+                    geofenceId == MapViewModel.GEOFENCE_KEY &&
+                    ActiveAlarmStore.activeDestination.value != null &&
+                    !ActiveAlarmStore.isAlarmTriggered.value
+                ) {
                     Log.i(TAG, "Geofence ENTER event for $geofenceId. Triggering wake up alarm!")
                     ActiveAlarmStore.triggerAlarm(context)
                 }

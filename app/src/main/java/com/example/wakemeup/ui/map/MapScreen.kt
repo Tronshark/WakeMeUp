@@ -5,6 +5,11 @@ package com.example.wakemeup.ui.map
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.DrawerValue
@@ -40,10 +46,12 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.ui.text.font.FontWeight
 import com.example.wakemeup.alarm.AlarmHistoryManager
+import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -100,9 +109,36 @@ fun MapScreen(
         )
     )
 
+    val backgroundLocationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* If denied, the foreground service still polls location every 10 seconds. */ }
+    var backgroundPermissionPrompted by remember { mutableStateOf(false) }
+
     // Notify viewModel of location permission status
     LaunchedEffect(permissionsState.allPermissionsGranted) {
         viewModel.onPermissionStatusChanged(permissionsState.allPermissionsGranted)
+        if (!permissionsState.allPermissionsGranted || backgroundPermissionPrompted) return@LaunchedEffect
+        val hasBackground = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasBackground) return@LaunchedEffect
+        backgroundPermissionPrompted = true
+
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+            backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val result = snackbarHostState.showSnackbar(
+                "Allow all-the-time location for reliable alarms",
+                "Open settings"
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+        }
     }
 
     // Handle error messages via Snackbar
@@ -162,7 +198,7 @@ fun MapScreen(
             onDestinationSelect = { viewModel.selectDestination(it) },
             onMapClick = { viewModel.onMapClick(it) },
             onMarkerDragEnd = { viewModel.onMarkerDragEnd(it) },
-            onRadiusChange = { viewModel.onRadiusChanged(it) },
+            onRadiusChange = { viewModel.onRadiusChanged(it, context) },
             onToggleAlarm = { viewModel.toggleAlarm(context) },
             onClearDestination = { viewModel.clearDestination() },
             onCenterUserLocation = { viewModel.centerOnUserLocation() },

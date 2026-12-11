@@ -36,7 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.example.wakemeup.alarm.ActiveAlarmStore
@@ -45,7 +44,6 @@ import com.example.wakemeup.ui.map.MapScreen
 import com.example.wakemeup.ui.about.AboutScreen
 import com.example.wakemeup.ui.theme.WakeMeUpTheme
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateListOf
 
 private data object MapScreenRoute
@@ -65,21 +63,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         ActiveAlarmStore.restoreState(this)
 
+        // If the app was killed while the alarm was ringing, restore its full-screen UI.
+        if (ActiveAlarmStore.isAlarmTriggered.value && ActiveAlarmStore.activeDestination.value != null) {
+            val dest = ActiveAlarmStore.activeDestination.value!!
+            AlarmActivity.launch(this, dest.title, dest.address)
+        }
+
         checkAndRequestNotificationPermission()
 
-        // Observe alarm trigger state to launch full-screen AlarmActivity when active
-        lifecycleScope.launch {
-            ActiveAlarmStore.isAlarmTriggered.collect { isTriggered ->
-                if (isTriggered) {
-                    val activeDest = ActiveAlarmStore.activeDestination.value
-                    AlarmActivity.launch(
-                        this@MainActivity,
-                        title = activeDest?.title ?: "Destination Reached",
-                        address = activeDest?.address ?: "Arrived within target radius"
-                    )
-                }
-            }
-        }
 
         setContent {
             WakeMeUpTheme {

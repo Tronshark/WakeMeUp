@@ -5,6 +5,7 @@ package com.example.wakemeup.ui.about
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +30,13 @@ class CommentManager(context: Context) {
 
     fun getComments(): List<UserComment> {
         val json = prefs.getString(COMMENTS_KEY, null) ?: return emptyList()
-        val type = object : TypeToken<List<UserComment>>() {}.type
-        return gson.fromJson(json, type)
+        return try {
+            val type = object : TypeToken<List<UserComment>>() {}.type
+            gson.fromJson<List<UserComment>>(json, type) ?: emptyList()
+        } catch (e: Exception) {
+            Log.e("CommentManager", "Error parsing comments", e)
+            emptyList()
+        }
     }
 
     fun addComment(text: String) {
