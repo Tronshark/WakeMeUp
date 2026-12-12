@@ -2,10 +2,16 @@ package com.example.wakemeup.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+/** Brand palette */
+val OatCream = Color(0xFFF3ECE4)
+val Espresso = Color(0xFF2B211C)
+val Terracotta = Color(0xFFC0502A)
+val MochaMousse = Color(0xFFA47864)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Legacy aliases kept for compatibility
+val Purple80 = Terracotta
+val PurpleGrey80 = MochaMousse
+val Pink80 = Terracotta
+val Purple40 = Terracotta
+val PurpleGrey40 = MochaMousse
+val Pink40 = Terracotta

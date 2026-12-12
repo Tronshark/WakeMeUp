@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -42,7 +46,11 @@ import com.example.wakemeup.alarm.ActiveAlarmStore
 import com.example.wakemeup.alarm.AlarmActivity
 import com.example.wakemeup.ui.map.MapScreen
 import com.example.wakemeup.ui.about.AboutScreen
+import com.example.wakemeup.ui.theme.ThemeManager
+import com.example.wakemeup.ui.theme.ThemeMode
 import com.example.wakemeup.ui.theme.WakeMeUpTheme
+import com.example.wakemeup.ui.theme.Espresso
+import com.example.wakemeup.ui.theme.Terracotta
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateListOf
 
@@ -61,7 +69,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         ActiveAlarmStore.restoreState(this)
+        ThemeManager.init(this)
 
         // If the app was killed while the alarm was ringing, restore its full-screen UI.
         if (ActiveAlarmStore.isAlarmTriggered.value && ActiveAlarmStore.activeDestination.value != null) {
@@ -73,7 +83,17 @@ class MainActivity : ComponentActivity() {
 
 
         setContent {
-            WakeMeUpTheme {
+            val themeMode by ThemeManager.mode.collectAsState()
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(darkTheme) {
+                WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkTheme
+            }
+            WakeMeUpTheme(darkTheme = darkTheme) {
                 val backStack = remember { mutableStateListOf<Any>(MapScreenRoute) }
                 var isLoading by remember { mutableStateOf(true) }
 
@@ -135,7 +155,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A)),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -151,7 +171,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(24.dp))
 
             CircularProgressIndicator(
-                color = Color(0xFF38BDF8),
+                color = MaterialTheme.colorScheme.primary,
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(32.dp)
             )

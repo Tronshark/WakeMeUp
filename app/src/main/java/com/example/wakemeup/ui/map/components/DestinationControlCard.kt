@@ -45,8 +45,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.wakemeup.model.Destination
 import com.example.wakemeup.ui.theme.GlassEdge
-import com.example.wakemeup.ui.theme.GlassText
-import com.example.wakemeup.ui.theme.GlassTextMuted
+import com.example.wakemeup.ui.theme.OatCream
+import com.example.wakemeup.ui.theme.glassText
+import com.example.wakemeup.ui.theme.glassTextMuted
 import dev.chrisbanes.haze.HazeState
 import java.util.Locale
 
@@ -65,7 +66,7 @@ fun DestinationControlCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xD9FFFFFF), RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(28.dp))
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .border(1.dp, GlassEdge, RoundedCornerShape(28.dp)),
         shape = RoundedCornerShape(28.dp),
@@ -85,30 +86,19 @@ fun DestinationControlCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.LocationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                    PinnedLocationIcon(active = false)
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Select a Destination",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = GlassText
+                            color = glassText()
                         )
                         Text(
                             text = "Search location above or tap on map to set a pin",
                             style = MaterialTheme.typography.bodySmall,
-                            color = GlassTextMuted
+                            color = glassTextMuted()
                         )
                     }
                 }
@@ -118,32 +108,21 @@ fun DestinationControlCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = if (isAlarmActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isAlarmActive) Icons.Rounded.AlarmOn else Icons.Rounded.LocationOn,
-                            contentDescription = null,
-                            tint = if (isAlarmActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                    PinnedLocationIcon(active = isAlarmActive)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = destination.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = GlassText,
+                            color = glassText(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = destination.address,
                             style = MaterialTheme.typography.bodySmall,
-                            color = GlassTextMuted,
+                            color = glassTextMuted(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -214,7 +193,7 @@ fun DestinationControlCard(
                             text = "Geofence Radius",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = GlassText
+                            color = glassText()
                         )
                         Text(
                             text = formatRadius(radiusMeters),
@@ -244,12 +223,12 @@ fun DestinationControlCard(
                         Text(
                             text = "500 m",
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassTextMuted
+                            color = glassTextMuted()
                         )
                         Text(
                             text = "5.0 km",
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassTextMuted
+                            color = glassTextMuted()
                         )
                     }
                 }

@@ -12,15 +12,47 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Terracotta,
+    onPrimary = OatCream,
+    primaryContainer = Terracotta.copy(alpha = 0.28f),
+    onPrimaryContainer = OatCream,
+    secondary = MochaMousse,
+    onSecondary = Espresso,
+    secondaryContainer = MochaMousse.copy(alpha = 0.28f),
+    onSecondaryContainer = OatCream,
+    tertiary = MochaMousse,
+    background = Espresso,
+    onBackground = OatCream,
+    surface = Espresso,
+    onSurface = OatCream,
+    surfaceVariant = MochaMousse.copy(alpha = 0.22f),
+    onSurfaceVariant = OatCream.copy(alpha = 0.78f),
+    error = Terracotta,
+    onError = OatCream,
+    errorContainer = Terracotta.copy(alpha = 0.28f),
+    onErrorContainer = OatCream
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = Terracotta,
+    onPrimary = OatCream,
+    primaryContainer = Terracotta.copy(alpha = 0.18f),
+    onPrimaryContainer = Espresso,
+    secondary = MochaMousse,
+    onSecondary = OatCream,
+    secondaryContainer = MochaMousse.copy(alpha = 0.20f),
+    onSecondaryContainer = Espresso,
+    tertiary = MochaMousse,
+    background = OatCream,
+    onBackground = Espresso,
+    surface = OatCream,
+    onSurface = Espresso,
+    surfaceVariant = MochaMousse.copy(alpha = 0.16f),
+    onSurfaceVariant = Espresso.copy(alpha = 0.72f),
+    error = Terracotta,
+    onError = OatCream,
+    errorContainer = Terracotta.copy(alpha = 0.16f),
+    onErrorContainer = Espresso
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -37,7 +69,7 @@ private val LightColorScheme = lightColorScheme(
 fun WakeMeUpTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

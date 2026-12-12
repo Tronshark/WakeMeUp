@@ -43,7 +43,7 @@ class AlarmActivity : ComponentActivity() {
         AlarmSoundVibratorManager.startAlarm(this)
 
         setContent {
-            WakeMeUpTheme {
+            WakeMeUpTheme(darkTheme = true) {
                 AlarmScreen(
                     destinationTitle = destinationTitle,
                     destinationAddress = destinationAddress,

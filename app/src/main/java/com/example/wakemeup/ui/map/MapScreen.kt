@@ -14,7 +14,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
@@ -25,20 +30,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -73,7 +86,11 @@ import androidx.compose.runtime.remember
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -90,6 +107,12 @@ import com.example.wakemeup.ui.map.components.DestinationControlCard
 import com.example.wakemeup.ui.map.components.LocationSearchBar
 import com.example.wakemeup.ui.map.components.PermissionBannerCard
 import com.example.wakemeup.ui.theme.GlassEdge
+import com.example.wakemeup.ui.theme.ThemeManager
+import com.example.wakemeup.ui.theme.ThemeMode
+import com.example.wakemeup.ui.theme.MochaMousse
+import com.example.wakemeup.ui.theme.Terracotta
+import com.example.wakemeup.ui.theme.Espresso
+import com.example.wakemeup.ui.theme.OatCream
 import com.example.wakemeup.ui.theme.WakeMeUpTheme
 import com.example.wakemeup.ui.theme.liquidGlassStyle
 import dev.chrisbanes.haze.hazeEffect
@@ -173,54 +196,200 @@ fun MapScreen(
     
     val alarmHistory by AlarmHistoryManager.history.collectAsState()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    var isSatellite by remember { mutableStateOf(false) }
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = false,
         drawerContent = {
-            ModalDrawerSheet {
+            ModalDrawerSheet(
+                drawerContainerColor = Color.Transparent,
+                drawerShape = RoundedCornerShape(topStart = 0.dp, topEnd = 48.dp, bottomStart = 0.dp, bottomEnd = 48.dp)
+            ) {
+              Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f), RoundedCornerShape(topStart = 0.dp, topEnd = 48.dp, bottomStart = 0.dp, bottomEnd = 48.dp))
+                    .border(1.dp, GlassEdge, RoundedCornerShape(topStart = 0.dp, topEnd = 48.dp, bottomStart = 0.dp, bottomEnd = 48.dp))
+              ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        "Alarm History",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Alarm History",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            "${alarmHistory.size} SAVED",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    val themeMode by ThemeManager.mode.collectAsState()
+                    IconButton(onClick = { isSatellite = !isSatellite }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Layers,
+                            contentDescription = if (isSatellite) "Satellite view on" else "Turn on satellite view",
+                            tint = if (isSatellite) MaterialTheme.colorScheme.primary
+                                   else MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    IconButton(onClick = { ThemeManager.next(context) }) {
+                        Icon(
+                            imageVector = when (themeMode) {
+                                ThemeMode.LIGHT -> Icons.Rounded.DarkMode
+                                ThemeMode.DARK -> Icons.Rounded.LightMode
+                                ThemeMode.SYSTEM -> Icons.Rounded.Settings
+                            },
+                            contentDescription = "Change theme",
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    }
                     IconButton(onClick = { coroutineScope.launch { drawerState.close() } }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close alarm history")
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Close alarm history",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
-                HorizontalDivider()
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                Spacer(modifier = Modifier.height(8.dp))
+                if (alarmHistory.isEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(120.dp)
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.65f), CircleShape)
+                                .border(1.dp, GlassEdge, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(48.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            "No alarms yet",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            "Your wake-up alarms will appear here",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                ) {
                     items(alarmHistory) { item ->
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = item.destinationName, fontWeight = FontWeight.Bold)
-                            val format = SimpleDateFormat("MMM dd, HH:mm:ss", Locale.getDefault())
-                            Text(text = "Set at: ${format.format(Date(item.timeSetMs))}", style = MaterialTheme.typography.bodySmall)
-                            if (item.timeRingedMs != null) {
-                                Text(text = "Ringed at: ${format.format(Date(item.timeRingedMs!!))}", style = MaterialTheme.typography.bodySmall)
+                        val format = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.68f)),
+                            border = BorderStroke(1.dp, GlassEdge),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "DESTINATION",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
+                                Text(
+                                    text = item.destinationName,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)
+                                    ) {
+                                        Text(
+                                            text = "SET  " + format.format(Date(item.timeSetMs)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                    item.timeRingedMs?.let { ringed ->
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                        ) {
+                                            Text(
+                                                text = "RINGED  " + format.format(Date(ringed)),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
-                        HorizontalDivider()
                     }
                 }
-                NavigationDrawerItem(
-                    label = { Text("About Page") },
-                    icon = { Icon(Icons.Rounded.Info, contentDescription = "About") },
-                    selected = false,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        onNavigateToAbout()
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    androidx.compose.material3.Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, GlassEdge),
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.clickable {
+                            coroutineScope.launch { drawerState.close() }
+                            onNavigateToAbout()
+                        }
+                    ) {
+                        Box(
+                            modifier = Modifier.size(52.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = "About",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
-                )
+                }
+              }
             }
         }
     ) {
+        Box(modifier = Modifier.fillMaxSize()) {
         MapScreenContent(
             uiState = uiState,
             snackbarHostState = snackbarHostState,
@@ -238,8 +407,19 @@ fun MapScreen(
             onCameraMoved = { viewModel.onCameraMoved() },
             onMenuClick = { coroutineScope.launch { drawerState.open() } },
             hazeState = hazeState,
+            isSatellite = isSatellite,
+            onToggleSatellite = { isSatellite = !isSatellite },
             modifier = modifier
         )
+        if (drawerState.currentValue == DrawerValue.Open) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeEffect(hazeState, liquidGlassStyle())
+                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f))
+            )
+        }
+        }
     }
 }
 
@@ -261,6 +441,8 @@ fun MapScreenContent(
     onCameraMoved: () -> Unit,
     onMenuClick: () -> Unit = {},
     hazeState: dev.chrisbanes.haze.HazeState? = null,
+    isSatellite: Boolean = false,
+    onToggleSatellite: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -274,7 +456,7 @@ fun MapScreenContent(
     }
 
     // Define OSM Germany Tile Source (https://tile.openstreetmap.de/)
-    val osmGermanyTileSource = remember {
+    val osmTileSource = remember {
         XYTileSource(
             "OSM_GERMANY",
             0, 19, 256, ".png",
@@ -283,13 +465,20 @@ fun MapScreenContent(
     }
 
     val satelliteTileSource = remember { EsriSatelliteTileSource() }
-    var isSatellite by remember { mutableStateOf(false) }
 
     val defaultLocation = remember { GeoPoint(37.7749, -122.4194) }
+    val themeMode by ThemeManager.mode.collectAsState()
+    val systemDark = isSystemInDarkTheme()
+    val isDark = when (themeMode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
     val mapViewRef = remember { mutableStateOf<MapView?>(null) }
 
     LaunchedEffect(isSatellite) {
-        mapViewRef.value?.setTileSource(if (isSatellite) satelliteTileSource else osmGermanyTileSource)
+        mapViewRef.value?.setTileSource(if (isSatellite) satelliteTileSource else osmTileSource)
         mapViewRef.value?.invalidate()
     }
 
@@ -336,7 +525,8 @@ fun MapScreenContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -347,7 +537,7 @@ fun MapScreenContent(
             AndroidView(
                 factory = { ctx ->
                     MapView(ctx).apply {
-                        setTileSource(osmGermanyTileSource)
+                        setTileSource(osmTileSource)
                         setMultiTouchControls(true)
                         setBuiltInZoomControls(false)
                         controller.setZoom(16.0)
@@ -396,7 +586,8 @@ fun MapScreenContent(
                             position = destination.geoPoint
                             title = destination.title
                             snippet = destination.address
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                            icon = createPinMarkerIcon(mapView.context, isDark)
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                             isDraggable = true
                             setOnMarkerDragListener(object : Marker.OnMarkerDragListener {
                                 override fun onMarkerDrag(marker: Marker) {}
@@ -414,12 +605,26 @@ fun MapScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier)
+                    .then(if (isDark && !isSatellite) Modifier.graphicsLayer {
+                        colorFilter = ColorFilter.colorMatrix(
+                            ColorMatrix(
+                                floatArrayOf(
+                                    -1f, 0f, 0f, 0f, 255f,
+                                    0f, -1f, 0f, 0f, 255f,
+                                    0f, 0f, -1f, 0f, 255f,
+                                    0f, 0f, 0f, 1f, 0f
+                                )
+                            )
+                        )
+                    } else Modifier)
             )
 
             // Floating Controls Layout: Top Search Bar & Bottom Destination Card
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -436,31 +641,6 @@ fun MapScreenContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                if (uiState.searchQuery.isBlank() && uiState.selectedDestination == null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf("Hospital", "Restaurant", "Fuel", "Hotel", "School").forEach { category ->
-                            FilterChip(
-                                selected = false,
-                                onClick = { onQuickSearch(category) },
-                                modifier = if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier,
-                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                    containerColor = Color.White.copy(alpha = 0.55f),
-                                    labelColor = Color(0xFF111318)
-                                ),
-                                label = {
-                                    Text(category, style = MaterialTheme.typography.labelSmall)
-                                }
-                            )
-                        }
-                    }
-                }
-
                 Spacer(modifier = Modifier.weight(1f))
 
                 // Action FABs: Center User Location & Destination
@@ -470,46 +650,6 @@ fun MapScreenContent(
                         .padding(bottom = 8.dp),
                     horizontalAlignment = Alignment.End
                 ) {
-                    // Compass: arrow points to geographic north relative to your heading.
-                    // Tap to re-center the map north-up on your location.
-                    FloatingActionButton(
-                        onClick = {
-                            uiState.userLocation?.let { loc ->
-                                mapViewRef.value?.controller?.animateTo(loc, 16.0, 500L)
-                            }
-                        },
-                        shape = CircleShape,
-                        containerColor = Color(0xE6FFFFFF),
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .padding(bottom = 8.dp)
-                            .border(1.dp, GlassEdge, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Explore,
-                            contentDescription = "Compass - tap to center on your location",
-                            modifier = Modifier.graphicsLayer { rotationZ = -uiState.userBearing }
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    FloatingActionButton(
-                        onClick = { isSatellite = !isSatellite },
-                        shape = CircleShape,
-                        containerColor = Color(0xE6FFFFFF),
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .padding(bottom = 8.dp)
-                            .border(1.dp, GlassEdge, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Layers,
-                            contentDescription = if (isSatellite) "Switch to street map" else "Switch to satellite view"
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
 
                     if (uiState.selectedDestination != null) {
                         FloatingActionButton(
@@ -542,7 +682,7 @@ fun MapScreenContent(
                                 }
                             },
                             shape = CircleShape,
-                            containerColor = Color(0xE6FFFFFF),
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
                             contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(52.dp)
@@ -578,16 +718,6 @@ fun MapScreenContent(
                 )
             }
 
-            if (isSatellite) {
-                Text(
-                    text = "Tiles ? Esri",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 8.dp, bottom = 4.dp)
-                )
-            }
         }
     }
 }
