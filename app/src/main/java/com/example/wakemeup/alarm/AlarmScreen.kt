@@ -97,7 +97,7 @@ fun AlarmScreen(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
+        color = Color(0xFF0B1020)
     ) {
         Box(
             modifier = Modifier
@@ -105,9 +105,9 @@ fun AlarmScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.8f),
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                            Color(0xCC3B1020),
+                            Color(0xFF0B1020),
+                            Color(0xCC2A0E14)
                         )
                     )
                 ),
@@ -177,7 +177,7 @@ fun AlarmScreen(
                         ),
                     shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        containerColor = Color(0xB3080D18)
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                 ) {
@@ -220,7 +220,7 @@ fun AlarmScreen(
                                 fontWeight = FontWeight.ExtraBold
                             ),
                             textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = com.example.wakemeup.ui.theme.GlassText
                         )
 
                         if (destinationAddress.isNotBlank()) {
@@ -229,7 +229,7 @@ fun AlarmScreen(
                                 text = destinationAddress,
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = com.example.wakemeup.ui.theme.GlassTextMuted
                             )
                         }
                     }

@@ -107,6 +107,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.play.services.location)
     implementation(libs.osmdroid.android)
+    implementation(libs.haze)
     implementation(libs.maps.compose)
     implementation(libs.play.services.maps)
     implementation(libs.retrofit)
