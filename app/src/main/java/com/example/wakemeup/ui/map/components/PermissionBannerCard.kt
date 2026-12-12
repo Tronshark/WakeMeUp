@@ -26,9 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.wakemeup.ui.theme.GlassEdge
-import com.example.wakemeup.ui.theme.liquidGlassStyle
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 
 @Composable
 fun PermissionBannerCard(
@@ -39,7 +37,6 @@ fun PermissionBannerCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
             .padding(16.dp)
             .border(1.dp, GlassEdge, RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),

@@ -47,9 +47,7 @@ import com.example.wakemeup.model.Destination
 import com.example.wakemeup.ui.theme.GlassEdge
 import com.example.wakemeup.ui.theme.GlassText
 import com.example.wakemeup.ui.theme.GlassTextMuted
-import com.example.wakemeup.ui.theme.liquidGlassStyle
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import java.util.Locale
 
 @Composable
@@ -67,7 +65,6 @@ fun DestinationControlCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
             .background(Color(0xD9FFFFFF), RoundedCornerShape(28.dp))
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .border(1.dp, GlassEdge, RoundedCornerShape(28.dp)),
