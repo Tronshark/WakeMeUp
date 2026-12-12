@@ -67,14 +67,15 @@ fun DestinationControlCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
             .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
+            .background(Color(0xD9FFFFFF), RoundedCornerShape(28.dp))
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .border(1.dp, GlassEdge, RoundedCornerShape(28.dp)),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (hazeState != null) Color.Transparent else Color.White
+            containerColor = Color.Transparent
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier

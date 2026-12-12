@@ -39,8 +39,8 @@ fun PermissionBannerCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
             .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
+            .padding(16.dp)
             .border(1.dp, GlassEdge, RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
