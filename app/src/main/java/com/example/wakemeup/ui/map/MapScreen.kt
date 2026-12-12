@@ -336,26 +336,6 @@ fun MapScreenContent(
                         mapView.overlays.add(locationOverlay)
                     }
 
-                    // User Location Pinpoint Marker when userLocation is present
-                    uiState.userLocation?.let { userPos ->
-                        val userLocationMarker = Marker(mapView).apply {
-                            position = userPos
-                            title = "Current Location"
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                            val iconDrawable = androidx.core.content.ContextCompat.getDrawable(
-                                mapView.context,
-                                org.osmdroid.library.R.drawable.person
-                            ) ?: androidx.core.content.ContextCompat.getDrawable(
-                                mapView.context,
-                                android.R.drawable.ic_menu_myplaces
-                            )
-                            if (iconDrawable != null) {
-                                icon = iconDrawable
-                            }
-                        }
-                        mapView.overlays.add(userLocationMarker)
-                    }
-
                     // Selected Destination Pin Marker and Radius Polygon Circle Overlay
                     uiState.selectedDestination?.let { destination ->
                         // Geofence alert radius circle overlay
