@@ -88,13 +88,7 @@ import com.example.wakemeup.model.Destination
 import com.example.wakemeup.ui.map.components.DestinationControlCard
 import com.example.wakemeup.ui.map.components.LocationSearchBar
 import com.example.wakemeup.ui.map.components.PermissionBannerCard
-import com.example.wakemeup.ui.theme.GlassText
-import com.example.wakemeup.ui.theme.GlassTextMuted
 import com.example.wakemeup.ui.theme.WakeMeUpTheme
-import com.example.wakemeup.ui.theme.glassStyle
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import org.osmdroid.config.Configuration
@@ -118,7 +112,6 @@ fun MapScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val hazeState = rememberHazeState()
 
     val permissionsState = rememberMultiplePermissionsState(
         permissions = listOf(
@@ -237,7 +230,6 @@ fun MapScreen(
             onCenterUserLocation = { viewModel.centerOnUserLocation() },
             onCameraMoved = { viewModel.onCameraMoved() },
             onMenuClick = { coroutineScope.launch { drawerState.open() } },
-            hazeState = hazeState,
             modifier = modifier
         )
     }
@@ -260,7 +252,6 @@ fun MapScreenContent(
     onCenterUserLocation: () -> Unit,
     onCameraMoved: () -> Unit,
     onMenuClick: () -> Unit = {},
-    hazeState: dev.chrisbanes.haze.HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -411,9 +402,7 @@ fun MapScreenContent(
 
                     mapView.invalidate()
                 },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier)
+                modifier = Modifier.fillMaxSize()
             )
 
             // Floating Controls Layout: Top Search Bar & Bottom Destination Card
@@ -432,7 +421,6 @@ fun MapScreenContent(
                     isSearching = uiState.isSearching,
                     onDestinationSelect = onDestinationSelect,
                     onMenuClick = onMenuClick,
-                    hazeState = hazeState,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -448,10 +436,9 @@ fun MapScreenContent(
                             FilterChip(
                                 selected = false,
                                 onClick = { onQuickSearch(category) },
-                                modifier = if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier,
                                 colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                    containerColor = Color(0x990B1020),
-                                    labelColor = GlassText
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                                    labelColor = MaterialTheme.colorScheme.onSurface
                                 ),
                                 label = {
                                     Text(category, style = MaterialTheme.typography.labelSmall)
@@ -479,12 +466,11 @@ fun MapScreenContent(
                             }
                         },
                         shape = CircleShape,
-                        containerColor = Color(0x990B1020),
-                        contentColor = GlassText,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(48.dp)
                             .padding(bottom = 8.dp)
-                            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Explore,
@@ -497,12 +483,11 @@ fun MapScreenContent(
                     FloatingActionButton(
                         onClick = { isSatellite = !isSatellite },
                         shape = CircleShape,
-                        containerColor = Color(0x990B1020),
-                        contentColor = GlassText,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(48.dp)
                             .padding(bottom = 8.dp)
-                            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Layers,
@@ -517,12 +502,11 @@ fun MapScreenContent(
                                 onDestinationSelect(uiState.selectedDestination)
                             },
                             shape = CircleShape,
-                            containerColor = Color(0x990B1020),
-                            contentColor = GlassText,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(48.dp)
                                 .padding(bottom = 8.dp)
-                                .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.CenterFocusStrong,
@@ -543,11 +527,9 @@ fun MapScreenContent(
                                 }
                             },
                             shape = CircleShape,
-                            containerColor = Color(0x990B1020),
-                            contentColor = GlassText,
-                            modifier = Modifier
-                                .size(52.dp)
-                                .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier)
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(52.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.MyLocation,
@@ -563,7 +545,7 @@ fun MapScreenContent(
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
-                    PermissionBannerCard(onRequestPermission = onRequestPermission, hazeState = hazeState)
+                    PermissionBannerCard(onRequestPermission = onRequestPermission)
                 }
 
                 // Bottom Destination Control Card (Radius Slider & Alarm Button)
@@ -574,8 +556,7 @@ fun MapScreenContent(
                     distanceMeters = uiState.distanceToDestinationMeters,
                     isAlarmActive = uiState.isAlarmActive,
                     onToggleAlarm = onToggleAlarm,
-                    onClearDestination = onClearDestination,
-                    hazeState = hazeState
+                    onClearDestination = onClearDestination
                 )
             }
 

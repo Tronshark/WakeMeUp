@@ -21,29 +21,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.wakemeup.ui.theme.GlassText
-import com.example.wakemeup.ui.theme.glassStyle
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 
 @Composable
 fun PermissionBannerCard(
     onRequestPermission: () -> Unit,
-    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
-            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier),
+            .padding(16.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (hazeState != null) Color(0xB3A61B1B) else Color(0x99A61B1B),
-            contentColor = GlassText
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {

@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,12 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import com.example.wakemeup.ui.theme.GlassBorder
-import com.example.wakemeup.ui.theme.GlassText
-import com.example.wakemeup.ui.theme.GlassTextMuted
-import com.example.wakemeup.ui.theme.glassStyle
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -73,7 +66,6 @@ fun LocationSearchBar(
     isSearching: Boolean,
     onDestinationSelect: (Destination) -> Unit,
     onMenuClick: () -> Unit = {},
-    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -81,13 +73,11 @@ fun LocationSearchBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 12.dp, shape = RoundedCornerShape(24.dp), ambientColor = Color.Black)
-            .then(
-                if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle())
-                else Modifier.background(Color(0x990B1020), RoundedCornerShape(24.dp))
+            .shadow(elevation = 8.dp, shape = RoundedCornerShape(24.dp))
+            .background(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(24.dp)
             )
-            .background(Color(0x990B1020), RoundedCornerShape(24.dp))
-            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
     ) {
         OutlinedTextField(
             value = query,
@@ -107,7 +97,7 @@ fun LocationSearchBar(
                     Icon(
                         imageVector = Icons.Rounded.Menu,
                         contentDescription = "Menu",
-                        tint = GlassTextMuted
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },
@@ -127,7 +117,7 @@ fun LocationSearchBar(
                             Icon(
                                 imageVector = Icons.Rounded.Clear,
                                 contentDescription = "Clear search query",
-                                tint = GlassTextMuted
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -143,13 +133,8 @@ fun LocationSearchBar(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedTextColor = GlassText,
-                unfocusedTextColor = GlassText,
-                cursorColor = GlassText,
-                focusedPlaceholderColor = GlassTextMuted,
-                unfocusedPlaceholderColor = GlassTextMuted
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
             )
         )
 
@@ -160,7 +145,7 @@ fun LocationSearchBar(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xE60B1020),
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             ) {
                 LazyColumn(
@@ -178,7 +163,7 @@ fun LocationSearchBar(
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = GlassBorder
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                         )
                     }
                 }
@@ -211,7 +196,7 @@ private fun SearchResultItem(
                 Icon(
                     imageVector = poiIcon,
                     contentDescription = categoryHint ?: "Location",
-                    tint = GlassText,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -226,7 +211,7 @@ private fun SearchResultItem(
                     text = destination.title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = GlassText,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -235,13 +220,13 @@ private fun SearchResultItem(
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = Color(0x33FFFFFF),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         modifier = Modifier.padding(vertical = 2.dp)
                     ) {
                         Text(
                             text = categoryHint,
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassText,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1
                         )
@@ -257,7 +242,7 @@ private fun SearchResultItem(
             Text(
                 text = subtitleText,
                 style = MaterialTheme.typography.bodySmall,
-                color = GlassTextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

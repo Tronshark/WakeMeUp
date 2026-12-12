@@ -23,8 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.Color
-import com.example.wakemeup.ui.theme.GlassBorder
-import com.example.wakemeup.ui.theme.GlassTextMuted
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -156,10 +154,7 @@ fun AboutScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xB30B1020)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp)
@@ -167,7 +162,7 @@ fun AboutScreen(
                         Text(
                             text = dateFormat.format(Date(comment.timestamp)),
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassTextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(

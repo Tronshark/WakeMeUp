@@ -37,17 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.wakemeup.model.Destination
-import com.example.wakemeup.ui.theme.GlassText
-import com.example.wakemeup.ui.theme.GlassTextMuted
-import com.example.wakemeup.ui.theme.glassStyle
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import java.util.Locale
 
 @Composable
@@ -59,17 +53,15 @@ fun DestinationControlCard(
     isAlarmActive: Boolean,
     onToggleAlarm: () -> Unit,
     onClearDestination: () -> Unit,
-    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, glassStyle()) else Modifier),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (hazeState != null) Color(0xB30B1020) else Color(0x990B1020)
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
     ) {
@@ -102,12 +94,12 @@ fun DestinationControlCard(
                             text = "Select a Destination",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = GlassText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Search location above or tap on map to set a pin",
                             style = MaterialTheme.typography.bodySmall,
-                            color = GlassTextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -135,14 +127,14 @@ fun DestinationControlCard(
                             text = destination.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = GlassText,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = destination.address,
                             style = MaterialTheme.typography.bodySmall,
-                            color = GlassTextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -213,7 +205,7 @@ fun DestinationControlCard(
                             text = "Geofence Radius",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = GlassText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = formatRadius(radiusMeters),
@@ -243,12 +235,12 @@ fun DestinationControlCard(
                         Text(
                             text = "500 m",
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassTextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "5.0 km",
                             style = MaterialTheme.typography.labelSmall,
-                            color = GlassTextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
