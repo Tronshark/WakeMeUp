@@ -479,12 +479,11 @@ fun MapScreenContent(
                             }
                         },
                         shape = CircleShape,
-                        containerColor = Color.White.copy(alpha = 0.40f),
+                        containerColor = Color(0xE6FFFFFF),
                         contentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(48.dp)
                             .padding(bottom = 8.dp)
-                            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
                             .border(1.dp, GlassEdge, CircleShape)
                     ) {
                         Icon(
@@ -498,12 +497,11 @@ fun MapScreenContent(
                     FloatingActionButton(
                         onClick = { isSatellite = !isSatellite },
                         shape = CircleShape,
-                        containerColor = Color.White.copy(alpha = 0.40f),
+                        containerColor = Color(0xE6FFFFFF),
                         contentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(48.dp)
                             .padding(bottom = 8.dp)
-                            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
                             .border(1.dp, GlassEdge, CircleShape)
                     ) {
                         Icon(
@@ -544,11 +542,10 @@ fun MapScreenContent(
                                 }
                             },
                             shape = CircleShape,
-                            containerColor = Color.White.copy(alpha = 0.40f),
+                            containerColor = Color(0xE6FFFFFF),
                             contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(52.dp)
-                                .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
                                 .border(1.dp, GlassEdge, CircleShape)
                         ) {
                             Icon(
