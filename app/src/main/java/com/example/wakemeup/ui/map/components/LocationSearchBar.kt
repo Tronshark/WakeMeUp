@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import com.example.wakemeup.ui.theme.GlassEdge
+import com.example.wakemeup.ui.theme.GlassText
+import com.example.wakemeup.ui.theme.GlassTextMuted
+import com.example.wakemeup.ui.theme.liquidGlassStyle
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +73,7 @@ fun LocationSearchBar(
     isSearching: Boolean,
     onDestinationSelect: (Destination) -> Unit,
     onMenuClick: () -> Unit = {},
+    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -73,11 +81,9 @@ fun LocationSearchBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 8.dp, shape = RoundedCornerShape(24.dp))
-            .background(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(24.dp)
-            )
+            .shadow(elevation = 10.dp, shape = RoundedCornerShape(24.dp), ambientColor = Color.Black)
+            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier.background(Color.White, RoundedCornerShape(24.dp)))
+            .border(1.dp, GlassEdge, RoundedCornerShape(24.dp))
     ) {
         OutlinedTextField(
             value = query,
@@ -89,7 +95,7 @@ fun LocationSearchBar(
                 Text(
                     text = "Search destination address or place...",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = GlassTextMuted
                 )
             },
             leadingIcon = {
@@ -97,7 +103,7 @@ fun LocationSearchBar(
                     Icon(
                         imageVector = Icons.Rounded.Menu,
                         contentDescription = "Menu",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = GlassTextMuted
                     )
                 }
             },
@@ -117,7 +123,7 @@ fun LocationSearchBar(
                             Icon(
                                 imageVector = Icons.Rounded.Clear,
                                 contentDescription = "Clear search query",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = GlassTextMuted
                             )
                         }
                     }
@@ -133,8 +139,13 @@ fun LocationSearchBar(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedTextColor = GlassText,
+                unfocusedTextColor = GlassText,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                focusedPlaceholderColor = GlassTextMuted,
+                unfocusedPlaceholderColor = GlassTextMuted
             )
         )
 
@@ -145,7 +156,7 @@ fun LocationSearchBar(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface,
+                color = Color(0xE6FFFFFF),
                 shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             ) {
                 LazyColumn(
@@ -163,7 +174,7 @@ fun LocationSearchBar(
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                            color = Color(0x22000000)
                         )
                     }
                 }
@@ -211,7 +222,7 @@ private fun SearchResultItem(
                     text = destination.title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = GlassText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -220,13 +231,13 @@ private fun SearchResultItem(
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = Color.White,
                         modifier = Modifier.padding(vertical = 2.dp)
                     ) {
                         Text(
                             text = categoryHint,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = GlassText,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1
                         )
@@ -242,7 +253,7 @@ private fun SearchResultItem(
             Text(
                 text = subtitleText,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = GlassTextMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

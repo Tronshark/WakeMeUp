@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,11 +38,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.wakemeup.model.Destination
+import com.example.wakemeup.ui.theme.GlassEdge
+import com.example.wakemeup.ui.theme.GlassText
+import com.example.wakemeup.ui.theme.GlassTextMuted
+import com.example.wakemeup.ui.theme.liquidGlassStyle
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
 import java.util.Locale
 
 @Composable
@@ -53,15 +61,18 @@ fun DestinationControlCard(
     isAlarmActive: Boolean,
     onToggleAlarm: () -> Unit,
     onClearDestination: () -> Unit,
+    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(if (hazeState != null) Modifier.hazeEffect(hazeState, liquidGlassStyle()) else Modifier)
+            .border(1.dp, GlassEdge, RoundedCornerShape(28.dp)),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = if (hazeState != null) Color.Transparent else Color.White
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
     ) {
@@ -94,12 +105,12 @@ fun DestinationControlCard(
                             text = "Select a Destination",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = GlassText
                         )
                         Text(
                             text = "Search location above or tap on map to set a pin",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = GlassTextMuted
                         )
                     }
                 }
@@ -127,14 +138,14 @@ fun DestinationControlCard(
                             text = destination.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = GlassText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = destination.address,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = GlassTextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -205,7 +216,7 @@ fun DestinationControlCard(
                             text = "Geofence Radius",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = GlassText
                         )
                         Text(
                             text = formatRadius(radiusMeters),
@@ -235,12 +246,12 @@ fun DestinationControlCard(
                         Text(
                             text = "500 m",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = GlassTextMuted
                         )
                         Text(
                             text = "5.0 km",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = GlassTextMuted
                         )
                     }
                 }
