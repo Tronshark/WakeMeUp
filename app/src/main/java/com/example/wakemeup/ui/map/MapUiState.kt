@@ -8,6 +8,7 @@ import org.osmdroid.util.GeoPoint
 
 data class MapUiState(
     val userLocation: GeoPoint? = null,
+    val userBearing: Float = 0f,
     val selectedDestination: Destination? = null,
     val radiusMeters: Float = 1000f, // Range: 500m to 5000m (5km)
     val searchQuery: String = "",

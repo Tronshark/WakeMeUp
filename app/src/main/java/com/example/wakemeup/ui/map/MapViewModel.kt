@@ -193,6 +193,14 @@ class MapViewModel(
         }
     }
 
+    /** Google-Maps-style quick category search (e.g. "hospital", "fuel"). */
+    fun onQuickSearch(category: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(searchQuery = category, searchResults = emptyList(), errorMessage = null) }
+            performSearch(category)
+        }
+    }
+
     fun selectDestination(destination: Destination) {
         _uiState.update { currentState ->
             val distance = currentState.userLocation?.let { user ->
@@ -323,6 +331,7 @@ class MapViewModel(
             }
             currentState.copy(
                 userLocation = userGeoPoint,
+                userBearing = if (location.hasBearing()) location.bearing else currentState.userBearing,
                 distanceToDestinationMeters = distance
             )
         }

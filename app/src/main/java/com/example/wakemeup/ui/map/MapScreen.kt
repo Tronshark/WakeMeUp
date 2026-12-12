@@ -13,7 +13,11 @@ import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,9 +28,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -63,6 +72,8 @@ import androidx.compose.runtime.remember
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -162,7 +173,21 @@ fun MapScreen(
         gesturesEnabled = false,
         drawerContent = {
             ModalDrawerSheet {
-                Text("Alarm History", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Alarm History",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { coroutineScope.launch { drawerState.close() } }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close alarm history")
+                    }
+                }
                 HorizontalDivider()
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     items(alarmHistory) { item ->
@@ -194,6 +219,7 @@ fun MapScreen(
             snackbarHostState = snackbarHostState,
             onRequestPermission = { permissionsState.launchMultiplePermissionRequest() },
             onQueryChange = { viewModel.onQueryChanged(it) },
+            onQuickSearch = { viewModel.onQuickSearch(it) },
             onSearchSubmit = { viewModel.performSearch() },
             onDestinationSelect = { viewModel.selectDestination(it) },
             onMapClick = { viewModel.onMapClick(it) },
@@ -215,6 +241,7 @@ fun MapScreenContent(
     snackbarHostState: SnackbarHostState,
     onRequestPermission: () -> Unit,
     onQueryChange: (String) -> Unit,
+    onQuickSearch: (String) -> Unit = {},
     onSearchSubmit: () -> Unit,
     onDestinationSelect: (Destination) -> Unit,
     onMapClick: (GeoPoint) -> Unit,
@@ -246,8 +273,16 @@ fun MapScreenContent(
         )
     }
 
+    val satelliteTileSource = remember { EsriSatelliteTileSource() }
+    var isSatellite by remember { mutableStateOf(false) }
+
     val defaultLocation = remember { GeoPoint(37.7749, -122.4194) }
     val mapViewRef = remember { mutableStateOf<MapView?>(null) }
+
+    LaunchedEffect(isSatellite) {
+        mapViewRef.value?.setTileSource(if (isSatellite) satelliteTileSource else osmGermanyTileSource)
+        mapViewRef.value?.invalidate()
+    }
 
     // Handle lifecycle for MapView
     DisposableEffect(lifecycleOwner) {
@@ -389,6 +424,30 @@ fun MapScreenContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                if (uiState.searchQuery.isBlank() && uiState.selectedDestination == null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("Hospital", "Restaurant", "Fuel", "Hotel", "School").forEach { category ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { onQuickSearch(category) },
+                                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                                    labelColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                label = {
+                                    Text(category, style = MaterialTheme.typography.labelSmall)
+                                }
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.weight(1f))
 
                 // Action FABs: Center User Location & Destination
@@ -398,6 +457,45 @@ fun MapScreenContent(
                         .padding(bottom = 8.dp),
                     horizontalAlignment = Alignment.End
                 ) {
+                    // Compass: arrow points to geographic north relative to your heading.
+                    // Tap to re-center the map north-up on your location.
+                    FloatingActionButton(
+                        onClick = {
+                            uiState.userLocation?.let { loc ->
+                                mapViewRef.value?.controller?.animateTo(loc, 16.0, 500L)
+                            }
+                        },
+                        shape = CircleShape,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .padding(bottom = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Explore,
+                            contentDescription = "Compass - tap to center on your location",
+                            modifier = Modifier.graphicsLayer { rotationZ = -uiState.userBearing }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    FloatingActionButton(
+                        onClick = { isSatellite = !isSatellite },
+                        shape = CircleShape,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .padding(bottom = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Layers,
+                            contentDescription = if (isSatellite) "Switch to street map" else "Switch to satellite view"
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     if (uiState.selectedDestination != null) {
                         FloatingActionButton(
                             onClick = {
@@ -459,6 +557,17 @@ fun MapScreenContent(
                     isAlarmActive = uiState.isAlarmActive,
                     onToggleAlarm = onToggleAlarm,
                     onClearDestination = onClearDestination
+                )
+            }
+
+            if (isSatellite) {
+                Text(
+                    text = "Tiles ? Esri",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 8.dp, bottom = 4.dp)
                 )
             }
         }
